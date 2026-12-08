@@ -23,6 +23,7 @@ free-search "opencode ai agent"          # fallback-chain search
 free-search "query" --engine bing        # pin one engine
 free-search "query" --all                # parallel fan-out, consensus-ranked
 free-search --engines                    # list all 25 engine ids
+free-search --fetch <url>                   # fetch a page as clean markdown
 ```
 
 No config, no keys, no accounts.
@@ -40,9 +41,13 @@ No config, no keys, no accounts.
 
 (not globally installed? use `"command": "npx", "args": ["free-search", "--mcp"]` instead)
 
-Exposes one tool:
+Exposes three tools:
 
 **`web_search`** — `query` (required) · `engine` (pin one, or `"all"` for fan-out) · `maxResults` (1–30)
+
+**`free_fetch`** — `url` (required) · `maxChars` (optional) — fetch a page and return its main content as clean markdown
+
+**`free_search_test`** — `engine` (optional) — live health probe: which engines work in your network right now
 
 ## Why not just one search engine?
 

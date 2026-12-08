@@ -55,7 +55,7 @@ test("MCP tools/list exposes web_search with required query", async () => {
   const tool = writes[0].result.tools[0];
   assert.equal(tool.name, "web_search");
   assert.deepEqual(tool.inputSchema.required, ["query"]);
-  const probe = writes[0].result.tools[1];
+  const probe = writes[0].result.tools[2];
   assert.equal(probe.name, "free_search_test");
   assert.ok(probe.inputSchema.properties.engine);
 });
@@ -147,3 +147,30 @@ test("CLI --test probes engines offline with per-engine lines", async () => {
   assert.match(stdout, /Engine test/);
   assert.match(stdout, /bing: /);
 }, 30000);
+
+test("CLI --fetch prints extracted page content end-to-end", async () => {
+  const bin = new URL("../bin/free-search.js", import.meta.url).pathname;
+  const { stdout } = await run("node", [bin, "--fetch", `http://127.0.0.1:${port}/fetch-target`], { env });
+  assert.match(stdout, /Fetched: /);
+  assert.match(stdout, /result one|opencode/);
+}, 30000);
+
+test("CLI --fetch without url exits nonzero with usage", async () => {
+  const bin = new URL("../bin/free-search.js", import.meta.url).pathname;
+  try {
+    await run("node", [bin, "--fetch"], { env });
+    assert.fail("should have exited nonzero");
+  } catch (e) {
+    assert.match(e.stderr ?? "", /--fetch <url>/);
+  }
+}, 30000);
+
+test("MCP tools/list includes free_fetch", async () => {
+  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {} });
+  const writes = [];
+  await s.handle({ id: 50, method: "tools/list" }, (o) => writes.push(o));
+  const names = writes[0].result.tools.map((t) => t.name);
+  assert.ok(names.includes("free_fetch"));
+  assert.ok(names.includes("web_search"));
+  assert.ok(names.includes("free_search_test"));
+});
