@@ -1,0 +1,12 @@
+{
+  "name": "free-search",
+  "version": "0.1.0",
+  "description": "Keyless multi-engine web search CLI and stdio MCP server — 25 free engines, failure-aware fallback, consensus fan-out",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "free-search": "./bin/free-search.js" },
+  "keywords": ["web-search", "keyless", "multi-engine", "mcp", "mcp-server", "cli"],
+  "files": ["bin/", "lib/", "LICENSE", "README.md"],
+  "engines": { "node": ">=20" },
+  "dependencies": { "free-search-core": "^0.1.0" }
+}
