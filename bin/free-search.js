@@ -15,7 +15,7 @@ Usage:
   free-search "query" --engine bing   pin one engine
   free-search "query" --all           parallel fan-out, consensus-ranked
   free-search --mcp                   run stdio MCP server
-  free-search --engines               list engine ids
+  free-search --engines               list engine ids\n  free-search --test                  probe all engines (health check)\n  free-search --test --engine bing    probe one engine
 
 Options: --max-results N (1-30)`);
   process.exit(0);
@@ -30,7 +30,25 @@ if (flag("--engines")) {
   process.exit(0);
 }
 
-if (flag("--mcp")) {
+if (flag("--test")) {
+  const states = scheduler.status(cfg);
+  const single = opt("--engine");
+  const targets = single ? [{ id: single }] : states.filter((st) => st.usable);
+  console.log('Engine test (query "opencode"):');
+  for (const target of targets) {
+    const r = await scheduler.testEngine(target.id, cfg);
+    console.log(
+      r.ok
+        ? `- ${r.engine}: ok · ${r.count} result(s) · ${r.ms}ms`
+        : `- ${r.engine}: ${r.skipped ? "skipped" : "failed"} · ${r.error ?? "unknown error"}${r.class ? ` [${r.class}]` : ""}`,
+    );
+  }
+  const inactive = states.filter((st) => st.cooling || (!st.usable && st.keyless));
+  if (inactive.length) {
+    console.log("\nInactive:");
+    inactive.forEach((st) => console.log(`- ${st.id}: ${st.cooling ? "cooling down" : "not usable (disabled/missing config)"}`));
+  }
+} else if (flag("--mcp")) {
   await createMcpServer({ scheduler, cfg }).serve();
 } else {
   const query = args.filter((a) => !a.startsWith("--") && a !== opt("--engine") && a !== opt("--max-results")).join(" ").trim();

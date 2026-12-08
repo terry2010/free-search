@@ -21,6 +21,16 @@ before(async () => {
 after(() => server.close());
 
 const fakeScheduler = () => ({
+  status() {
+    return [
+      { id: "bing", usable: true, keyless: true },
+      { id: "ddg", usable: false, keyless: true, cooling: true },
+    ];
+  },
+  async testEngine(id) {
+    if (id === "bing") return { engine: id, ok: true, count: 3, ms: 42 };
+    return { engine: id, ok: false, error: "0 results (empty response)", ms: 7 };
+  },
   async search({ query, engine }) {
     if (engine === "bad") throw new Error("boom");
     return { engine: engine ?? "bing", sources: [{ title: `${query} t`, url: "https://example.com", snippet: "sn" }] };
@@ -45,6 +55,9 @@ test("MCP tools/list exposes web_search with required query", async () => {
   const tool = writes[0].result.tools[0];
   assert.equal(tool.name, "web_search");
   assert.deepEqual(tool.inputSchema.required, ["query"]);
+  const probe = writes[0].result.tools[1];
+  assert.equal(probe.name, "free_search_test");
+  assert.ok(probe.inputSchema.properties.engine);
 });
 
 test("MCP tools/call runs search, fan-out, errors, unknown tool and method", async () => {
@@ -112,3 +125,25 @@ test("CLI fan-out --all prints merged results and breakdown", async () => {
   delete process.env.https_proxy;
   delete process.env.ALL_PROXY;
   delete process.env.all_proxy;
+
+test("MCP free_search_test probe: pinned and chain-wide calls", async () => {
+  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {} });
+  const writes = [];
+  const w = (o) => writes.push(o);
+  await s.handle({ id: 20, method: "tools/call", params: { name: "free_search_test", arguments: { engine: "bing" } } }, w);
+  const text = writes.at(-1).result.content[0].text;
+  assert.match(text, /Engine test/);
+  assert.match(text, /bing: ok · 3 result/);
+  await s.handle({ id: 21, method: "tools/call", params: { name: "free_search_test", arguments: {} } }, w);
+  const wide = writes.at(-1).result.content[0].text;
+  assert.match(wide, /bing: ok/);
+  assert.match(wide, /Inactive:/);
+  assert.match(wide, /ddg: cooling down/);
+});
+
+test("CLI --test probes engines offline with per-engine lines", async () => {
+  const bin = new URL("../bin/free-search.js", import.meta.url).pathname;
+  const { stdout } = await run("node", [bin, "--test", "--engine", "bing"], { env });
+  assert.match(stdout, /Engine test/);
+  assert.match(stdout, /bing: /);
+}, 30000);
