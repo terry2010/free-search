@@ -1,6 +1,6 @@
 {
   "name": "free-search",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Keyless multi-engine web search CLI and stdio MCP server — 25 free engines, failure-aware fallback, consensus fan-out",
   "type": "module",
   "license": "MIT",
@@ -9,11 +9,18 @@
   },
   "keywords": [
     "web-search",
+    "search-engine",
     "keyless",
+    "no-api-key",
     "multi-engine",
     "mcp",
     "mcp-server",
-    "cli"
+    "cli",
+    "claude-code",
+    "cursor",
+    "ai-agent",
+    "llm",
+    "coding-agent"
   ],
   "files": [
     "bin/",
@@ -30,5 +37,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/terry2010/free-search.git"
-  }
+  },
+  "homepage": "https://github.com/terry2010/free-search",
+  "bugs": "https://github.com/terry2010/free-search/issues"
 }
