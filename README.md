@@ -67,9 +67,16 @@ Perfect for verification and research-grade queries. Each fan-out spends one rou
 
 The stdio server is a hand-rolled minimal JSON-RPC implementation — no MCP SDK dependency. `initialize` / `tools/list` / `tools/call` / `ping`, newline-delimited JSON over stdio, spec-compliant with hosts that matter.
 
-## The family
+## The free-search family
 
-[free-search-core](https://github.com/terry2010/free-search-core) — shared engine layer · [opencode-free-search](https://github.com/terry2010/opencode-free-search) — OpenCode plugin · [pi-free-search](https://github.com/terry2010/pi-free-search) — pi coding agent
+One engine layer, four ways to use it — pick yours:
+
+- **[free-search](https://github.com/terry2010/free-search)** — the command-line tool and MCP server. Type `free-search "anything"` in your terminal, or plug it into Claude Code / Cursor / any MCP host. **Start here if unsure.**
+- **[free-search-core](https://github.com/terry2010/free-search-core)** — the engine library everything is built on: 25 search engines, zero dependencies, zero API keys. For developers embedding search in their own tools.
+- **[opencode-free-search](https://github.com/terry2010/opencode-free-search)** — the plugin for the OpenCode AI editor. Routes its built-in web search through the 25-engine chain.
+- **[pi-free-search](https://github.com/terry2010/pi-free-search)** — the extension for the pi terminal coding agent.
+
+All four are free (MIT), need no accounts or API keys, and share the same engine core.
 
 ## License
 
