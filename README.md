@@ -8,16 +8,24 @@
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-green)](https://nodejs.org)
 
+## Install
+
+```bash
+npm install -g free-search
+```
+
+`free-search` becomes a proper system command — faster startup than `npx`, works offline, version stays pinned until you explicitly `npm update -g free-search`. (One-off use without installing: `npx free-search "query"` works too.)
+
 ## Quick start — CLI
 
 ```bash
-npx free-search "opencode ai agent"          # fallback-chain search
-npx free-search "query" --engine bing        # pin one engine
-npx free-search "query" --all                # parallel fan-out, consensus-ranked
-npx free-search --engines                    # list all 25 engine ids
+free-search "opencode ai agent"          # fallback-chain search
+free-search "query" --engine bing        # pin one engine
+free-search "query" --all                # parallel fan-out, consensus-ranked
+free-search --engines                    # list all 25 engine ids
 ```
 
-No install needed — `npx` fetches and runs. No config, no keys, no accounts.
+No config, no keys, no accounts.
 
 ## Quick start — MCP server
 
@@ -25,10 +33,12 @@ No install needed — `npx` fetches and runs. No config, no keys, no accounts.
 // your MCP host config (Claude Code, Cursor, pi, ...)
 {
   "mcpServers": {
-    "free-search": { "command": "npx", "args": ["free-search", "--mcp"] }
+    "free-search": { "command": "free-search", "args": ["--mcp"] }
   }
 }
 ```
+
+(not globally installed? use `"command": "npx", "args": ["free-search", "--mcp"]` instead)
 
 Exposes one tool:
 
