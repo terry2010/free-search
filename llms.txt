@@ -26,7 +26,7 @@ Web search usually requires signing up for an API key and often a credit card. f
 - npm package: https://www.npmjs.com/package/free-search
 - `npm install -g free-search` then `free-search "your query"`; flags: `--engine <id>`, `--all` (consensus fan-out), `--engines` (list), `--mcp` (serve MCP over stdio)
 - MCP host config: `{"mcpServers": {"free-search": {"command": "free-search", "args": ["--mcp"]}}}`
-- MCP tool exposed: `web_search` with args `query` (required), `engine`, `maxResults`
+- MCP tool exposed: `free_search` with args `query` (required), `engine`, `maxResults`
 
 ## Links
 

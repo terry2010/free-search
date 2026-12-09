@@ -43,7 +43,7 @@ No config, no keys, no accounts.
 
 Exposes three tools:
 
-**`web_search`** — `query` (required) · `engine` (pin one, or `"all"` for fan-out) · `maxResults` (1–30)
+**`free_search`** — `query` (required) · `engine` (pin one, or `"all"` for fan-out) · `maxResults` (1–30)
 
 **`free_fetch`** — `url` (required) · `maxChars` (optional) — fetch a page and return its main content as clean markdown
 

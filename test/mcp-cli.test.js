@@ -41,19 +41,19 @@ const fakeScheduler = () => ({
 });
 
 test("MCP initialize handshake has protocolVersion and serverInfo", async () => {
-  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {} });
+  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {}, searchToolName: "free_search" });
   const writes = [];
   await s.handle({ id: 1, method: "initialize" }, (o) => writes.push(o));
   assert.equal(writes[0].result.serverInfo.name, "free-search");
   assert.ok(writes[0].result.protocolVersion);
 });
 
-test("MCP tools/list exposes web_search with required query", async () => {
-  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {} });
+test("MCP tools/list exposes free_search with required query", async () => {
+  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {}, searchToolName: "free_search" });
   const writes = [];
   await s.handle({ id: 2, method: "tools/list" }, (o) => writes.push(o));
   const tool = writes[0].result.tools[0];
-  assert.equal(tool.name, "web_search");
+  assert.equal(tool.name, "free_search");
   assert.deepEqual(tool.inputSchema.required, ["query"]);
   const probe = writes[0].result.tools[2];
   assert.equal(probe.name, "free_search_test");
@@ -61,16 +61,16 @@ test("MCP tools/list exposes web_search with required query", async () => {
 });
 
 test("MCP tools/call runs search, fan-out, errors, unknown tool and method", async () => {
-  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {} });
+  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {}, searchToolName: "free_search" });
   const writes = [];
   const w = (o) => writes.push(o);
-  await s.handle({ id: 3, method: "tools/call", params: { name: "web_search", arguments: { query: "q" } } }, w);
+  await s.handle({ id: 3, method: "tools/call", params: { name: "free_search", arguments: { query: "q" } } }, w);
   assert.match(writes.at(-1).result.content[0].text, /example\.com/);
-  await s.handle({ id: 4, method: "tools/call", params: { name: "web_search", arguments: { query: "q", engine: "all" } } }, w);
+  await s.handle({ id: 4, method: "tools/call", params: { name: "free_search", arguments: { query: "q", engine: "all" } } }, w);
   assert.match(writes.at(-1).result.content[0].text, /Fan-out/);
-  await s.handle({ id: 5, method: "tools/call", params: { name: "web_search", arguments: { query: "" } } }, w);
+  await s.handle({ id: 5, method: "tools/call", params: { name: "free_search", arguments: { query: "" } } }, w);
   assert.equal(writes.at(-1).result.isError, true);
-  await s.handle({ id: 6, method: "tools/call", params: { name: "web_search", arguments: { query: "q", engine: "bad" } } }, w);
+  await s.handle({ id: 6, method: "tools/call", params: { name: "free_search", arguments: { query: "q", engine: "bad" } } }, w);
   assert.equal(writes.at(-1).result.isError, true);
   await s.handle({ id: 7, method: "tools/call", params: { name: "nope", arguments: {} } }, w);
   assert.equal(writes.at(-1).error.code, -32602);
@@ -87,7 +87,7 @@ test("MCP tools/call runs search, fan-out, errors, unknown tool and method", asy
 test("MCP serve() roundtrip over pipes", async () => {
   const { PassThrough } = await import("node:stream");
   const input = new PassThrough(), output = new PassThrough();
-  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {} });
+  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {}, searchToolName: "free_search" });
   const chunks = [];
   output.on("data", (c) => chunks.push(c));
   const serving = s.serve(input, output);
@@ -97,7 +97,7 @@ test("MCP serve() roundtrip over pipes", async () => {
   await serving;
   const msgs = Buffer.concat(chunks).toString().trim().split("\n").map(JSON.parse);
   assert.equal(msgs.length, 2);
-  assert.equal(msgs[1].result.tools[0].name, "web_search");
+  assert.equal(msgs[1].result.tools[0].name, "free_search");
 });
 
 test("CLI --engines lists engines, --help exits clean", async () => {
@@ -127,7 +127,7 @@ test("CLI fan-out --all prints merged results and breakdown", async () => {
   delete process.env.all_proxy;
 
 test("MCP free_search_test probe: pinned and chain-wide calls", async () => {
-  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {} });
+  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {}, searchToolName: "free_search" });
   const writes = [];
   const w = (o) => writes.push(o);
   await s.handle({ id: 20, method: "tools/call", params: { name: "free_search_test", arguments: { engine: "bing" } } }, w);
@@ -166,11 +166,11 @@ test("CLI --fetch without url exits nonzero with usage", async () => {
 }, 30000);
 
 test("MCP tools/list includes free_fetch", async () => {
-  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {} });
+  const s = createMcpServer({ scheduler: fakeScheduler(), cfg: {}, searchToolName: "free_search" });
   const writes = [];
   await s.handle({ id: 50, method: "tools/list" }, (o) => writes.push(o));
   const names = writes[0].result.tools.map((t) => t.name);
   assert.ok(names.includes("free_fetch"));
-  assert.ok(names.includes("web_search"));
+  assert.ok(names.includes("free_search"));
   assert.ok(names.includes("free_search_test"));
 });
