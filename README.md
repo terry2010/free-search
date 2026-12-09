@@ -8,6 +8,20 @@
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-green)](https://nodejs.org)
 
+## Works with every agent host
+
+One MCP server, every harness. Dedicated zero-approval plugins exist for most hosts — or configure the MCP server directly anywhere:
+
+| Host | Install |
+|---|---|
+| Claude Code | `claude plugin marketplace add terry2010/claude-free-search` |
+| Cursor / Antigravity / Kilo / Mistral Vibe / Cline / JetBrains Junie / Warp | see the `terry2010/<host>-free-search` repos on GitHub |
+| Copilot CLI | `copilot plugin install terry2010/copilot-free-search` |
+| Codex | `~/.codex/config.toml` `[mcp_servers]` — command `npx`, args `["-y", "free-mcp-search"]` |
+| Any other MCP host | stdio: `npx -y free-mcp-search` |
+
+Zero keys, zero accounts, works with any model — including local and non-US models that hosted search tools abandon.
+
 ## Install
 
 ```bash
