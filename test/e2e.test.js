@@ -36,10 +36,13 @@ test("e2e CLI live search returns real results", { timeout: 90000 }, async () =>
 test("e2e CLI --fetch example.com extracts content", { timeout: 60000 }, async () => {
   const { out } = await run(["--fetch", "https://example.com"], 45000);
   assert.ok(/documentation examples|example domain/i.test(out), `fetch output wrong: ${out.slice(0, 150)}`);
+  const { out: out2 } = await run(["--fetch", "https://httpbin.org/html"], 45000);
+  assert.ok(/moby-?dick|herman melville/i.test(out2), `atypical-page fetch wrong: ${out2.slice(0, 150)}`);
 });
 
 test("e2e CLI --test probes engine health", { timeout: 120000 }, async () => {
   const { out } = await run(["--test", "--engine", "bing"], 60000);
   assert.ok(out.length > 10, `probe output empty: ${out.slice(0, 120)}`);
+  assert.ok(/- bing: (ok|failed|skipped)/.test(out), `probe output missing engine status line: ${out.slice(0, 150)}`);
   console.log(`  [e2e] cli probe: ${out.slice(0, 100).replace(/\n/g, " ")}`);
 });

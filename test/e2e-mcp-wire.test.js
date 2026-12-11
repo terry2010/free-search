@@ -49,6 +49,10 @@ test("e2e --mcp wire: handshake + tools/list exposes the series trio", { timeout
     const list = await send("tools/list", {});
     const names = (list.result?.tools ?? []).map((t) => t.name).sort();
     assert.deepEqual(names, TRIO, `--mcp wire roster wrong: ${names} — runCli wiring regression!`);
+    for (const t of list.result.tools) {
+      assert.equal(t._meta?.["anthropic/alwaysLoad"], true, `${t.name} missing alwaysLoad _meta — discovery regression!`);
+    }
+    assert.ok(typeof init.result?.instructions === "string" && init.result.instructions.length > 50, "initialize instructions missing/thin — discovery weapon regression!");
   });
 });
 
