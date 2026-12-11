@@ -1,6 +1,6 @@
 {
   "name": "free-search",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "Keyless multi-engine web search CLI and stdio MCP server — 25 free engines, failure-aware fallback, consensus fan-out",
   "type": "module",
   "license": "MIT",
@@ -28,7 +28,8 @@
   "files": [
     "bin/",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "llms.txt"
   ],
   "engines": {
     "node": ">=20"

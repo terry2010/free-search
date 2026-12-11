@@ -40,7 +40,7 @@ free-search --engines                    # list all 25 engine ids
 free-search --fetch <url>                   # fetch a page as clean markdown
 ```
 
-No config, no keys, no accounts.
+No config, no keys, no accounts. Engine traffic honors `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY` (including lowercase variants) — works in proxied and CN-style networks with zero extra configuration.
 
 ## Quick start — MCP server
 
@@ -86,16 +86,39 @@ Perfect for verification and research-grade queries. Each fan-out spends one rou
 
 The stdio server is a hand-rolled minimal JSON-RPC implementation — no MCP SDK dependency. `initialize` / `tools/list` / `tools/call` / `ping`, newline-delimited JSON over stdio, spec-compliant with hosts that matter.
 
+## FAQ
+
+**Does it need an API key or account?**
+No. All 25 engines are keyless — no signup, no credit card, nothing to rotate. Optional engine keys only widen coverage.
+
+**How is this different from the search built into my AI host?**
+Built-in search is usually a single backend that rate-limits or region-blocks silently. free-search chains 25 engines with failure-aware fallback, adds consensus fan-out (`--all`) that ranks URLs corroborated by multiple independent engines, and a live `--test` probe showing exactly which engines are healthy right now.
+
+**CLI or MCP — which should I use?**
+Both ship in this one package. Use the CLI (`free-search "query"`) for terminal work; use `--mcp` (or the `free-mcp-search` package your host plugin wraps) to give an AI agent the same tools. Same engine core either way.
+
+**Does it work behind a corporate proxy or in restricted networks?**
+Yes — engine traffic honors `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY` including lowercase variants. No extra configuration needed.
+
+**What is it bad at?**
+Breaking news (consensus fan-out structurally favors established pages — use plain search there) and guaranteed-volume workloads (keyless engines rate-limit; paid APIs win on hard queries). Fan-out costs one round of every anonymous quota — daily driving belongs to the fallback chain.
+
 ## The free-search family
 
-One engine layer, four ways to use it — pick yours:
+One engine layer, many ways to use it — pick yours:
 
-- **[free-search](https://github.com/terry2010/free-search)** — the command-line tool and MCP server. Type `free-search "anything"` in your terminal, or plug it into Claude Code / Cursor / any MCP host. **Start here if unsure.**
-- **[free-search-core](https://github.com/terry2010/free-search-core)** — the engine library everything is built on: 25 search engines, zero dependencies, zero API keys. For developers embedding search in their own tools.
-- **[opencode-free-search](https://github.com/terry2010/opencode-free-search)** — the plugin for the OpenCode AI editor. Routes its built-in web search through the 25-engine chain.
-- **[pi-free-search](https://github.com/terry2010/pi-free-search)** — the extension for the pi terminal coding agent.
+**This repo** — `free-search` on npm: the terminal CLI and `--mcp` stdio server. **Start here if unsure.**
 
-All four are free (MIT), need no accounts or API keys, and share the same engine core.
+**More npm packages** (all keyless, all MIT):
+
+- **MCP servers** — `free-mcp-search` (main shell; most host plugins wrap this), `@free-search/mcp`, `@websearch/mcp`: stdio `search`/`fetch`/`probe` tools for Claude Code, Cursor, Copilot, Codex, Kilo, Junie, Cline, Vibe, Grok, Claude Desktop and any MCP host
+- **Terminal CLIs** — `free-search-cli`, `free-web-search`, `@websearch/cli` (bin `websearch`)
+- **Native plugins** — `kilo-free-search` (Kilo), `opencode-free-search` (opencode editor), `pi-free-search` (pi agent: `pi install npm:pi-free-search -l`)
+- **[free-search-core](https://github.com/terry2010/free-search-core)** — the shared engine library everything is built on: 25 search engines, zero dependencies, zero API keys. For developers embedding search in their own tools.
+
+**Host plugin repos** on github.com/terry2010: `claude-free-search` (Claude Code plugin, also serves Codex and Grok marketplaces), `copilot-free-search`, `junie-free-search`, `cline-free-search`, `cursor-free-search`, `vibe-free-search`.
+
+All free (MIT), no accounts or API keys required.
 
 ## License
 
