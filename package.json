@@ -44,6 +44,6 @@
   "bugs": "https://github.com/terry2010/free-search/issues",
   "scripts": {
     "test": "node --test test/mcp-cli.test.js",
-    "test:e2e": "node --test test/e2e.test.js"
+    "test:e2e": "node --test test/e2e.test.js test/e2e-mcp-wire.test.js"
   }
 }
