@@ -1,6 +1,6 @@
 {
   "name": "free-search",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "description": "Keyless multi-engine web search CLI and stdio MCP server — 25 free engines, failure-aware fallback, consensus fan-out",
   "type": "module",
   "license": "MIT",

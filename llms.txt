@@ -38,7 +38,7 @@ Web search usually requires signing up for an API key and often a credit card. f
 
 **More npm packages** (all keyless, all MIT):
 
-- MCP servers (stdio `search`/`fetch`/`probe` tools): `free-mcp-search` (main shell — most host plugins wrap this), `@free-search/mcp`, `@websearch/mcp`
+- MCP servers (stdio `search`/`fetch`/`probe` tools): `@free-search/mcp` (canonical shell — all family plugins wrap this), `free-mcp-search` (unscoped alias), `@websearch/mcp` (web_* sibling)
 - Terminal CLIs: `free-search-cli`, `free-web-search`, `@websearch/cli` (bin `websearch`)
 - Native plugins (in-process tools, no MCP): `kilo-free-search` (Kilo), `opencode-free-search` (opencode), `pi-free-search` (`pi install npm:pi-free-search -l`)
 - Library: `free-search-core` on npm — the shared engine chain all of the above are built on; for developers embedding search in their own tools
