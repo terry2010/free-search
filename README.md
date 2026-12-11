@@ -1,5 +1,7 @@
 # free-search
 
+<p align="center"><img src="https://raw.githubusercontent.com/terry2010/free-search/master/assets/logo.svg" width="96" alt="free-search logo"></p>
+
 **Keyless multi-engine web search — CLI for your terminal, MCP server for any AI host.**
 
 25 free search engines, zero API keys, failure-aware fallback chain, consensus fan-out. Works everywhere: plain terminal, Claude Code, Cursor, pi, Cline — anything that speaks MCP. Thin shell over [free-search-core](https://github.com/terry2010/free-search-core).
