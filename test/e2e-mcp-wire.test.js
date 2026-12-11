@@ -10,8 +10,8 @@ import { join } from "node:path";
 const BIN = new URL("../bin/free-search.js", import.meta.url).pathname;
 const TRIO = ["free_fetch", "free_search", "free_search_test"];
 
-async function session(exchange, timeoutMs = 60000) {
-  const env = { ...process.env, FS_CACHE_DIR: mkdtempSync(join(tmpdir(), "fs-e2e-climcp-")) };
+async function session(exchange, timeoutMs = 60000, envExtra = {}) {
+  const env = { ...process.env, FS_CACHE_DIR: mkdtempSync(join(tmpdir(), "fs-e2e-climcp-")), ...envExtra };
   const child = spawn("node", [BIN, "--mcp"], { env, stdio: ["pipe", "pipe", "pipe"] });
   const pending = new Map();
   let buffer = "";
@@ -54,6 +54,15 @@ test("e2e --mcp wire: handshake + tools/list exposes the series trio", { timeout
     }
     assert.ok(typeof init.result?.instructions === "string" && init.result.instructions.length > 50, "initialize instructions missing/thin — discovery weapon regression!");
   });
+});
+
+test("e2e --mcp wire: FS_TOOL_* env renames the wire trio", { timeout: 30000 }, async () => {
+  await session(async (send) => {
+    await send("initialize", initParams);
+    const list = await send("tools/list", {});
+    const names = (list.result?.tools ?? []).map((t) => t.name).sort();
+    assert.deepEqual(names, ["zz_fetch", "zz_probe", "zz_search"], `env override failed: ${names}`);
+  }, 30000, { FS_TOOL_SEARCH: "zz_search", FS_TOOL_FETCH: "zz_fetch", FS_TOOL_PROBE: "zz_probe" });
 });
 
 test("e2e --mcp wire: live search over JSON-RPC returns real results", { timeout: 90000 }, async () => {
