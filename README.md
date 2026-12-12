@@ -9,6 +9,8 @@
 [![npm](https://img.shields.io/npm/v/free-search)](https://www.npmjs.com/package/free-search)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-green)](https://nodejs.org)
+[![engines](https://img.shields.io/badge/engines-25-orange)](llms.txt)
+[![llms.txt](https://img.shields.io/badge/llms.txt-yes-green)](llms.txt)
 
 ## Works with every agent host
 
@@ -17,7 +19,7 @@ One MCP server, every harness. Dedicated zero-approval plugins exist for most ho
 | Host | Install |
 |---|---|
 | Claude Code | `claude plugin marketplace add terry2010/claude-free-search` |
-| Cursor / Antigravity / Kilo / Mistral Vibe / Cline / JetBrains Junie / Warp | see the `terry2010/<host>-free-search` repos on GitHub |
+| Cursor (now Grok Build) / Antigravity / Kilo / Mistral Vibe / Cline / JetBrains Junie / Warp / opencode | see the `terry2010/<host>-free-search` repos on GitHub |
 | Copilot CLI | `copilot plugin install terry2010/copilot-free-search` |
 | Codex | `~/.codex/config.toml` `[mcp_servers]` — command `npx`, args `["-y", "@free-search/mcp"]` |
 | Any other MCP host | stdio: `npx -y @free-search/mcp` |
@@ -31,6 +33,8 @@ npm install -g free-search
 ```
 
 `free-search` becomes a proper system command — faster startup than `npx`, works offline, version stays pinned until you explicitly `npm update -g free-search`. (One-off use without installing: `npx free-search "query"` works too.)
+
+> **Bin name note:** `free-search` is claimed by three npm packages — this one and `free-search-cli` (identical code, CLI-first) plus `free-mcp-search` (MCP-server-first: bare `free-search` queries block on JSON-RPC). Last install wins on PATH. Collision-immune paths: `npx -y free-search-cli "query"`, or any MCP config with `args:["--mcp"]` / `npx -y @free-search/mcp`. See [Which package should I install?](#which-package-should-i-install) below.
 
 ## Quick start — CLI
 
@@ -47,15 +51,15 @@ No config, no keys, no accounts. Engine traffic honors `HTTP_PROXY`/`HTTPS_PROXY
 ## Quick start — MCP server
 
 ```jsonc
-// your MCP host config (Claude Code, Cursor, pi, ...)
+// your MCP host config (Claude Code, Cursor/Grok Build, pi, ...)
 {
   "mcpServers": {
-    "free-search": { "command": "free-search", "args": ["--mcp"] }
+    "free-search": { "command": "npx", "args": ["-y", "@free-search/mcp"] }
   }
 }
 ```
 
-(not globally installed? use `"command": "npx", "args": ["free-search", "--mcp"]` instead)
+`@free-search/mcp` is the canonical shell — immune to the `free-search` bin collision. This package's own `--mcp` mode works too (`"args": ["free-search", "--mcp"]`, or `"command": "free-search"` when globally installed) — all three contested bins converge to an MCP server with `--mcp`.
 
 Exposes three tools:
 
@@ -64,6 +68,17 @@ Exposes three tools:
 **`free_fetch`** — `url` (required) · `maxChars` (optional) — fetch a page and return its main content as clean markdown
 
 **`free_search_test`** — `engine` (optional) — live health probe: which engines work in your network right now
+
+## Which package should I install?
+
+| You want | Install |
+|---|---|
+| Terminal CLI (this repo) | `npm i -g free-search` — or the identical `free-search-cli` |
+| MCP server for an AI host | `npx -y @free-search/mcp` (canonical shell — see the family list below) |
+| A host-native plugin | the `terry2010/<host>-free-search` repo for your host (Claude Code, Copilot, Junie, Cline, Cursor/Grok Build, Vibe, Kilo, opencode, pi) |
+| The shared engine library | [`free-search-core`](https://www.npmjs.com/package/free-search-core) |
+
+The `free-search` **command name** is claimed by three packages (`free-search`, `free-search-cli` — identical CLI-first code — and `free-mcp-search`, which is MCP-server-first). Package names are unambiguous; bare commands are not. `npx -y <pkg>` always resolves the package you name.
 
 ## Why not just one search engine?
 
@@ -113,12 +128,12 @@ One engine layer, many ways to use it — pick yours:
 
 **More npm packages** (all keyless, all MIT):
 
-- **MCP servers** — `@free-search/mcp` (canonical shell; all family plugins wrap this), `free-mcp-search` (unscoped alias), `@websearch/mcp` (web_* sibling): stdio `search`/`fetch`/`probe` tools for Claude Code, Cursor, Copilot, Codex, Kilo, Junie, Cline, Vibe, Grok, Claude Desktop and any MCP host
-- **Terminal CLIs** — `free-search-cli`, `free-web-search`, `@websearch/cli` (bin `websearch`)
+- **MCP servers** — `@free-search/mcp` (canonical shell; all family plugins wrap this), `free-mcp-search` (unscoped alias, MCP-server-first), `@websearch/mcp` (`web_*` sibling): stdio tools — `free_search`/`free_fetch`/`free_search_test` by default, bare `search`/`fetch`/`probe` via `FS_TOOL_*` env — for Claude Code, Cursor/Grok Build, Copilot, Codex, Kilo, Junie, Cline, Vibe, Grok CLI, Claude Desktop and any MCP host
+- **Terminal CLIs** — `free-search-cli` (canonical CLI shell, same `free-search` bin), `free-web-search` (unique `free-web-search` bin, `free_*` tools), `@websearch/cli` (bin `websearch`, `web_*` tools)
 - **Native plugins** — `kilo-free-search` (Kilo), `opencode-free-search` (opencode editor), `pi-free-search` (pi agent: `pi install npm:pi-free-search -l`)
 - **[free-search-core](https://github.com/terry2010/free-search-core)** — the shared engine library everything is built on: 25 search engines, zero dependencies, zero API keys. For developers embedding search in their own tools.
 
-**Host plugin repos** on github.com/terry2010: `claude-free-search` (Claude Code plugin, also serves Codex and Grok marketplaces), `copilot-free-search`, `junie-free-search`, `cline-free-search`, `cursor-free-search`, `vibe-free-search`.
+**Host plugin repos** on github.com/terry2010: `claude-free-search` (Claude Code plugin; also packaged for the Codex and Grok CLI marketplaces), `copilot-free-search`, `junie-free-search`, `cline-free-search`, `cursor-free-search` (Cursor, now Grok Build), `vibe-free-search`.
 
 All free (MIT), no accounts or API keys required.
 

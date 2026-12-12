@@ -1,6 +1,6 @@
 {
   "name": "free-search",
-  "version": "0.2.11",
+  "version": "0.2.12",
   "description": "Keyless multi-engine web search CLI and stdio MCP server — 25 free engines, failure-aware fallback, consensus fan-out",
   "type": "module",
   "license": "MIT",
@@ -16,13 +16,23 @@
     "coding-agent",
     "copilot",
     "cursor",
+    "grok",
+    "grok-build",
+    "javascript",
+    "junie",
     "keyless",
+    "kilo",
     "llm",
     "mcp",
     "mcp-server",
     "multi-engine",
     "no-api-key",
+    "nodejs",
+    "opencode",
+    "pi",
     "search-engine",
+    "tavily-alternative",
+    "vibe",
     "web-search"
   ],
   "files": [
@@ -42,7 +52,7 @@
     "type": "git",
     "url": "git+https://github.com/terry2010/free-search.git"
   },
-  "homepage": "https://github.com/terry2010/free-search",
+  "homepage": "https://www.npmjs.com/package/free-search",
   "bugs": "https://github.com/terry2010/free-search/issues",
   "scripts": {
     "test": "node --test test/mcp-cli.test.js",
